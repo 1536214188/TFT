@@ -1,0 +1,218 @@
+/* Palette tokens copied from League Akari v1.5.1 theme-system.css (MIT, Hanxven).
+ * Data-theme-id is the concrete preset; data-theme is its light/dark tone.
+ */
+:root[data-theme-id='light'] {
+  --la-color-bg-primary: #f3f3f4;
+  --la-color-text-primary: rgba(0, 0, 0, 0.86);
+  --la-color-link: rgb(88, 124, 102);
+  --la-color-scrollbar-thumb: #c0c0c0;
+  --la-color-scrollbar-thumb-hover: #a0a0a0;
+  --la-color-select-menu-bg: #fafafa;
+  --la-color-message-bg: #f7f7f8;
+  --la-color-popconfirm-bg: #f5f5f6;
+  --la-color-popover-border: rgba(0, 0, 0, 0.2);
+  --la-sidebar-bg: rgba(160, 160, 166, 0.22);
+  --la-sidebar-border: transparent;
+  --la-card-tint-rgb: 22 26 33;
+  --la-card-border-rgb: 22 26 33;
+  --la-card-surface-95: rgba(247, 248, 250, 0.95);
+  --la-card-surface-90: rgba(247, 248, 250, 0.9);
+  --la-card-muted-surface: rgba(229, 231, 235, 0.9);
+  --la-match-win-solid: rgba(96, 165, 250, 0.35);
+  --la-match-loss-solid: rgba(239, 68, 68, 0.3);
+  --la-match-neutral-solid: rgba(168, 168, 168, 0.24);
+}
+
+:root[data-theme-id='butter'] {
+  --la-color-bg-primary: #fdf7ea;
+  --la-color-text-primary: rgba(66, 57, 48, 0.93);
+  --la-color-link: #c27f22;
+  --la-color-scrollbar-thumb: #e4b86e;
+  --la-color-scrollbar-thumb-hover: #cf9a44;
+  --la-color-select-menu-bg: #fdfbf7;
+  --la-color-message-bg: #f9f0e2;
+  --la-color-popconfirm-bg: #fcf6ed;
+  --la-color-popover-border: rgba(182, 121, 27, 0.24);
+  --la-sidebar-bg: rgba(244, 236, 216, 0.58);
+  --la-sidebar-border: rgba(182, 121, 27, 0.18);
+  --la-card-tint-rgb: 182 121 27;
+  --la-card-border-rgb: 193 131 33;
+  --la-card-surface-95: rgba(250, 248, 240, 0.95);
+  --la-card-surface-90: rgba(247, 243, 231, 0.9);
+  --la-card-muted-surface: rgba(240, 234, 218, 0.92);
+  --la-match-win-solid: rgba(89, 155, 211, 0.24);
+  --la-match-loss-solid: rgba(215, 110, 123, 0.22);
+  --la-match-neutral-solid: rgba(173, 122, 53, 0.18);
+}
+
+:root[data-theme-id='dark'] {
+  --la-color-bg-primary: #141416;
+  --la-color-text-primary: rgba(255, 255, 255, 0.86);
+  --la-color-link: rgb(144, 198, 166);
+  --la-color-scrollbar-thumb: #4c4c4c;
+  --la-color-scrollbar-thumb-hover: #626262;
+  --la-color-select-menu-bg: #202024fa;
+  --la-color-message-bg: #252529;
+  --la-color-popconfirm-bg: #202024f5;
+  --la-color-popover-border: rgba(255, 255, 255, 0.2);
+  --la-sidebar-bg: rgba(0, 0, 0, 0.26);
+  --la-sidebar-border: transparent;
+  --la-card-tint-rgb: 255 255 255;
+  --la-card-border-rgb: 255 255 255;
+  --la-card-surface-95: rgba(20, 20, 22, 0.95);
+  --la-card-surface-90: rgba(20, 20, 22, 0.9);
+  --la-card-muted-surface: rgba(31, 31, 35, 0.88);
+  --la-match-win-solid: rgba(96, 165, 250, 0.35);
+  --la-match-loss-solid: rgba(239, 68, 68, 0.3);
+  --la-match-neutral-solid: rgba(168, 168, 168, 0.24);
+}
+
+:root[data-theme-id='graphite'] {
+  --la-color-bg-primary: #09121c;
+  --la-color-text-primary: #e2edf7;
+  --la-color-link: #69caff;
+  --la-color-scrollbar-thumb: #31506c;
+  --la-color-scrollbar-thumb-hover: #3d678b;
+  --la-color-select-menu-bg: #152436f6;
+  --la-color-message-bg: #152436;
+  --la-color-popconfirm-bg: #101c2cf3;
+  --la-color-popover-border: rgba(148, 173, 197, 0.24);
+  --la-sidebar-bg: rgba(8, 18, 28, 0.56);
+  --la-sidebar-border: rgba(148, 173, 197, 0.2);
+  --la-card-tint-rgb: 148 173 197;
+  --la-card-border-rgb: 148 173 197;
+  --la-card-surface-95: rgba(16, 31, 46, 0.95);
+  --la-card-surface-90: rgba(18, 35, 52, 0.9);
+  --la-card-muted-surface: rgba(25, 44, 63, 0.9);
+  --la-match-win-solid: rgba(42, 137, 191, 0.24);
+  --la-match-loss-solid: rgba(190, 74, 96, 0.24);
+  --la-match-neutral-solid: rgba(96, 118, 139, 0.18);
+}
+
+:root[data-theme-id='cyber'] {
+  --la-color-bg-primary: #050505;
+  --la-color-text-primary: rgba(244, 255, 230, 0.96);
+  --la-color-link: #dfff00;
+  --la-color-scrollbar-thumb: #889900;
+  --la-color-scrollbar-thumb-hover: #dfff00;
+  --la-color-select-menu-bg: #0d0d0df6;
+  --la-color-message-bg: #0d0d0d;
+  --la-color-popconfirm-bg: #0a0a0af4;
+  --la-color-popover-border: rgba(223, 255, 0, 0.35);
+  --la-sidebar-bg: rgba(0, 0, 0, 0.88);
+  --la-sidebar-border: rgba(223, 255, 0, 0.2);
+  --la-card-tint-rgb: 223 255 0;
+  --la-card-border-rgb: 223 255 0;
+  --la-card-surface-95: rgba(15, 15, 15, 0.96);
+  --la-card-surface-90: rgba(20, 20, 20, 0.92);
+  --la-card-muted-surface: rgba(28, 28, 28, 0.92);
+  --la-match-win-solid: rgba(46, 130, 168, 0.24);
+  --la-match-loss-solid: rgba(178, 74, 91, 0.24);
+  --la-match-neutral-solid: rgba(142, 162, 0, 0.18);
+}
+
+:root[data-theme-id='sakura'] {
+  --la-color-bg-primary: #fff4f6;
+  --la-color-text-primary: rgba(49, 44, 52, 0.92);
+  --la-color-link: #d45a86;
+  --la-color-scrollbar-thumb: #ebb0ca;
+  --la-color-scrollbar-thumb-hover: #da8aac;
+  --la-color-select-menu-bg: #fffafb;
+  --la-color-message-bg: #fff0f4;
+  --la-color-popconfirm-bg: #fff6f8;
+  --la-color-popover-border: rgba(200, 88, 135, 0.24);
+  --la-sidebar-bg: rgba(245, 231, 236, 0.58);
+  --la-sidebar-border: rgba(200, 88, 135, 0.18);
+  --la-card-tint-rgb: 200 88 135;
+  --la-card-border-rgb: 200 88 135;
+  --la-card-surface-95: rgba(255, 247, 249, 0.95);
+  --la-card-surface-90: rgba(250, 241, 245, 0.9);
+  --la-card-muted-surface: rgba(245, 231, 237, 0.92);
+  --la-match-win-solid: rgba(118, 171, 233, 0.24);
+  --la-match-loss-solid: rgba(213, 88, 129, 0.24);
+  --la-match-neutral-solid: rgba(200, 88, 135, 0.16);
+}
+
+:root[data-theme-id='mint'] {
+  --la-color-bg-primary: #f3f8f5;
+  --la-color-text-primary: rgba(33, 45, 42, 0.94);
+  --la-color-link: #248873;
+  --la-color-scrollbar-thumb: #8dcab1;
+  --la-color-scrollbar-thumb-hover: #63ac8d;
+  --la-color-select-menu-bg: #fbfdfc;
+  --la-color-message-bg: #eef4f1;
+  --la-color-popconfirm-bg: #f6faf7;
+  --la-color-popover-border: rgba(50, 142, 108, 0.24);
+  --la-sidebar-bg: rgba(225, 235, 230, 0.58);
+  --la-sidebar-border: rgba(50, 142, 108, 0.18);
+  --la-card-tint-rgb: 50 142 108;
+  --la-card-border-rgb: 50 142 108;
+  --la-card-surface-95: rgba(250, 252, 251, 0.95);
+  --la-card-surface-90: rgba(243, 248, 245, 0.9);
+  --la-card-muted-surface: rgba(231, 238, 234, 0.92);
+  --la-match-win-solid: rgba(89, 159, 214, 0.24);
+  --la-match-loss-solid: rgba(215, 104, 131, 0.22);
+  --la-match-neutral-solid: rgba(50, 142, 108, 0.18);
+}
+
+:root[data-theme-id='aurora'] {
+  --la-color-bg-primary: #1e1b30;
+  --la-color-text-primary: #f3f2f8;
+  --la-color-link: #c1a8ff;
+  --la-color-scrollbar-thumb: #524681;
+  --la-color-scrollbar-thumb-hover: #6859a1;
+  --la-color-select-menu-bg: #2d2a42f6;
+  --la-color-message-bg: #29273d;
+  --la-color-popconfirm-bg: #25233af5;
+  --la-color-popover-border: rgba(167, 149, 226, 0.28);
+  --la-sidebar-bg: rgba(31, 29, 47, 0.56);
+  --la-sidebar-border: rgba(167, 149, 226, 0.22);
+  --la-card-tint-rgb: 167 149 226;
+  --la-card-border-rgb: 167 149 226;
+  --la-card-surface-95: rgba(41, 39, 60, 0.95);
+  --la-card-surface-90: rgba(45, 42, 66, 0.9);
+  --la-card-muted-surface: rgba(53, 50, 72, 0.9);
+  --la-match-win-solid: rgba(55, 151, 179, 0.24);
+  --la-match-loss-solid: rgba(190, 73, 125, 0.24);
+  --la-match-neutral-solid: rgba(104, 91, 153, 0.18);
+}
+
+:root[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) {
+  --bg: var(--la-color-bg-primary);
+  --text: var(--la-color-text-primary);
+  --rail: color-mix(in srgb, var(--la-sidebar-bg), var(--bg));
+  --title: color-mix(in srgb, var(--la-color-message-bg) 60%, var(--bg));
+  --panel: var(--la-color-message-bg);
+  --alt: var(--la-card-muted-surface);
+  --hover: color-mix(in srgb, var(--text) 8%, var(--panel));
+  --line: var(--la-color-popover-border);
+  --line-soft: var(--la-sidebar-border);
+  --brand: var(--la-color-link);
+  --brand-soft: color-mix(in srgb, var(--brand) 15%, var(--panel));
+  --muted: color-mix(in srgb, var(--text) 73%, var(--bg));
+  --faint: color-mix(in srgb, var(--text) 65%, var(--bg));
+  --ak-sidebar: color-mix(in srgb, var(--rail) 50%, var(--panel));
+}
+:root[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) .tft-match {
+  --ak-surface: var(--la-card-surface-95);
+  --ak-ink: var(--text);
+  --ak-dim: var(--muted);
+  --ak-tint: var(--la-match-neutral-solid);
+  --ak-border: color-mix(in srgb, var(--ak-result) 35%, var(--bg));
+  --ak-divider: var(--line);
+  --ak-chip: color-mix(in srgb, var(--text) 8%, transparent);
+}
+:root[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) .tft-match.shadow-win {--ak-tint:var(--la-match-win-solid)}
+:root[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) .tft-match.shadow-loss {--ak-tint:var(--la-match-loss-solid)}
+#theme {flex:none}
+#theme svg {width:16px;height:16px;stroke-width:1.5}
+#theme[aria-expanded='true'] {background:var(--hover);color:var(--text)}
+#theme-menu {position:fixed;z-index:12;top:calc(var(--top) + 4px);right:8px;width:min(180px,calc(100vw - 16px));
+  max-height:calc(100vh - var(--top) - 12px);overflow:auto;padding:4px 0;border-radius:4px;
+  background:var(--la-color-select-menu-bg);color:var(--text);box-shadow:0 4px 14px var(--shadow);font-size:12px}
+.theme-group-label {padding:0 12px;height:23px;display:flex;align-items:center;color:var(--muted)}
+#theme-menu button {display:flex;align-items:center;gap:5px;width:100%;min-height:28px;padding:0 12px;
+  text-align:left;border:none;background:none;color:inherit}
+#theme-menu button:hover,#theme-menu button:focus-visible {background:var(--hover)}
+.theme-check {flex:none;width:16px;color:var(--brand);visibility:hidden}
+#theme-menu button[aria-checked='true'] .theme-check {visibility:visible}

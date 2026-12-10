@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFT Desk - OP.GG</title><link rel="stylesheet" href="/opgg.css"><script defer src="/opgg.js"></script>
+</head>
+<body>
+<!-- Compact toolbar and list/detail hierarchy adapted from League Akari v1.5.1 (MIT). -->
+<header class="toolbar">
+  <a class="logo" href="https://op.gg/zh-cn/tft/meta-trends/comps" target="_blank" rel="noreferrer" title="打开 OP.GG 云顶官网">OP<span>.GG</span></a>
+  <button id="refresh" class="icon" title="刷新数据" aria-label="刷新数据"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5"/></svg></button>
+  <button id="settings" class="icon" title="设置" aria-label="设置" aria-expanded="false" aria-controls="options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14M9 5v4m6 1v4m-5 1v4"/></svg></button>
+  <label class="page"><span class="sr">攻略类型</span><select id="view"><option value="decks">阵容梯队</option><option value="augments">强化符文</option></select></label>
+  <div class="picker"><label class="sr" for="pick">选择阵容</label><select id="pick" disabled><option>选择阵容</option></select><label class="sr" for="augment-query">搜索强化</label><input id="augment-query" type="search" placeholder="搜索强化" hidden></div>
+  <button id="pin" class="icon" title="始终置顶" aria-label="始终置顶" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-4 1-3 3v3l-2 2-7-7 2-2h3l3-3 1-4zm-6 13-5 5"/></svg></button>
+</header>
+<aside id="options" hidden><span>OP.GG 公开统计 · 不读取本局，也不写入游戏</span><label><input type="checkbox" id="compact"> 紧凑站位</label></aside>
+<main id="content">
+  <section class="filters" aria-label="数据筛选" id="deck-filters"><span class="context">云顶之弈</span><span class="context" title="上游未提供分区/段位筛选">OP.GG 样本</span><label><span class="sr">阵容梯队</span><select id="tier"><option value="">全部梯队</option></select></label><label><span class="sr">弈子或羁绊</span><input type="search" id="deck-query" placeholder="弈子 / 羁绊"></label><span class="context" id="season">赛季 —</span></section>
+  <p id="status" role="status">正在读取 OP.GG…</p>
+  <section id="overview" aria-label="阵容概览" hidden></section>
+  <section id="stages" hidden>
+    <div class="tabs" id="stage-tabs" aria-label="阵容阶段"><button data-stage="final" aria-pressed="true">成型阵容</button><button data-stage="early" aria-pressed="false">前期过渡</button><button data-stage="middle" aria-pressed="false">中期过渡</button></div>
+    <div id="stage-content"></div>
+  </section>
+  <section id="list-section" hidden>
+    <div class="tabs" id="augment-tabs" aria-label="强化品质" hidden><button data-tier="" aria-pressed="true">全部</button><button data-tier="silver" aria-pressed="false">白银阶</button><button data-tier="gold" aria-pressed="false">黄金阶</button><button data-tier="prismatic" aria-pressed="false">棱彩阶</button></div>
+    <div class="list-bar"><strong id="list-title">阵容梯队</strong><label id="detail-toggle"><input id="details" type="checkbox"> 显示进阶数据</label><label id="all-toggle" hidden><input id="show-all" type="checkbox"> 展示全部</label><label><span class="sr">排序</span><select id="sort"></select></label></div>
+    <div id="rows" class="rows"></div>
+  </section>
+</main>
+<footer><span id="source">OP.GG · 公开数据</span><a id="official" href="https://op.gg/zh-cn/tft/meta-trends/comps" target="_blank" rel="noreferrer">OP.GG 官网 ↗</a></footer>
+<dialog id="augment-detail" aria-labelledby="augment-title"><header><strong id="augment-title"></strong><button id="augment-close" class="icon" aria-label="关闭">×</button></header><p id="augment-desc"></p></dialog>
+</body>
+</html>

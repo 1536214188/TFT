@@ -1,0 +1,11 @@
+:root{color-scheme:dark;--bg:#1e1b30;--ink:#f4f3f7;--muted:#bcb1cb;--line:#45405f;--hover:#2c2946;--accent:#b990ef;font:13px/1.45 'Segoe UI','Microsoft YaHei UI',sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;display:flex;flex-direction:column}
+header{height:29px;flex:none;display:flex;align-items:center;justify-content:space-between;padding-left:10px;font-size:12px;color:var(--muted)}
+button{color:inherit;font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}button:disabled{cursor:default}
+#pin{height:29px;width:42px;border:0;background:transparent;display:grid;place-items:center}#pin svg{width:15px;height:15px;fill:currentColor}#pin:hover,#pin[aria-pressed=true]{background:var(--hover)}#pin[aria-pressed=true]{color:var(--accent)}
+main{flex:1;display:flex;flex-direction:column;min-width:0;padding:0 12px 12px}.lounge{position:relative;flex:1;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px 4px 22px;min-width:0}
+.mode-mark{width:60px;height:60px;margin-bottom:3px;flex:none}.gem{fill:#263d4a;stroke:#bc9b58;stroke-width:2}.crown{fill:none;stroke:#e1c478;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.state{max-width:100%;min-width:0}h1{font-size:16px;line-height:1.4;margin:0;overflow-wrap:anywhere}p{margin:4px 0 0;color:var(--muted);overflow-wrap:anywhere}.lounge[data-state=ready] h1{color:#f6d58d}
+#dismiss{background:var(--hover);border:1px solid var(--line);border-radius:4px;padding:1px 9px;font-size:12px}
+.operations{flex:none;border:1px solid var(--line);border-radius:3px;padding:12px 16px;color:#91b7e5;font-size:12px}.operations div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:25px}.unavailable{font-size:11px;white-space:nowrap;color:#c6b9d5}
+#feedback{position:fixed;top:30px;right:8px;background:var(--hover);border:1px solid var(--line);padding:3px 6px;border-radius:4px;font-size:12px}

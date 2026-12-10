@@ -1,0 +1,216 @@
+/* League Akari v1.5.1 match-card port (MIT, Copyright (c) 2026 Hanxven).
+ * Exact source selectors, utility translations and full license: docs/history-akari.md.
+ */
+.tft-match.match {
+  --ak-surface: rgb(23 23 23 / .95); /* dark:bg-neutral-900/95 */
+  --ak-tint: rgba(148, 163, 184, 0.12);
+  --ak-ink: #e7e7ea;
+  --ak-dim: #b2b2ba;
+  --ak-result: #e7e7ea;
+  --ak-border: #444447;
+  --ak-divider: rgb(255 255 255 / .10);
+  --ak-chip: rgb(255 255 255 / .07);
+  --ak-highlight: rgb(255 255 255 / .12);
+  --ak-expand: rgb(255 255 255 / .05);
+  --ak-expand-hover: rgb(255 255 255 / .10);
+  --ak-star: #ffe099;
+  container: tft-card / inline-size;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--ak-ink);
+}
+
+/* match-card.css: .shadow-win, .shadow-loss and .shadow-remake.
+ * The same RGBA fills sit above the neutral surface, not over the text. */
+.tft-match.shadow-win { --ak-tint: rgba(37, 99, 235, 0.16); --ak-result: #93c5fd; --ak-border: #354963; }
+.tft-match.shadow-loss { --ak-tint: rgba(190, 18, 60, 0.16); --ak-result: #fca5a5; --ak-border: #624149; }
+:root[data-theme='light'] .tft-match {
+  --ak-surface: rgb(245 245 245 / .95); /* bg-neutral-100/95 */
+  --ak-tint: rgba(168, 168, 168, 0.24);
+  --ak-ink: #242428;
+  --ak-dim: #50525a;
+  --ak-result: #242428;
+  --ak-border: #b4b4bb;
+  --ak-divider: rgb(0 0 0 / .10);
+  --ak-chip: rgb(255 255 255 / .30);
+  --ak-highlight: rgb(255 255 255 / .50);
+  --ak-expand: rgb(255 255 255 / .20);
+  --ak-expand-hover: rgb(0 0 0 / .05);
+}
+:root[data-theme='light'] .tft-match.shadow-win { --ak-tint: rgba(96, 165, 250, 0.35); --ak-result: #1e4e9c; --ak-border: #94accc; }
+:root[data-theme='light'] .tft-match.shadow-loss { --ak-tint: rgba(239, 68, 68, 0.3); --ak-result: #8a2433; --ak-border: #c08f99; }
+
+/* MatchCardOverview: h-29, rounded border, px-4 py-1, gap-2; allow the TFT
+ * lineups to wrap and grow instead of fixing h-29 or dropping equipment. */
+.tft-match > summary.tft-overview {
+  display: grid;
+  grid-template-areas: 'result middle roster expand';
+  grid-template-columns: 70px minmax(0, 1fr) 168px 32px;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 116px;
+  padding: 4px 0 4px 16px;
+  overflow: hidden;
+  border: 1px solid var(--ak-border);
+  border-radius: 4px;
+  background: linear-gradient(var(--ak-tint), var(--ak-tint)), var(--ak-surface);
+  cursor: pointer;
+  list-style: none;
+}
+.tft-match > summary::marker { content: ''; }
+/* Neutralize workspace.css/desktop.css `.match > summary:after`; it is more
+ * specific than the generic summary reset and otherwise duplicates this arrow. */
+.tft-match.match > summary.tft-overview:after { content: none; display: none; }
+.tft-match > summary::-webkit-details-marker { display: none; }
+.tft-match > summary:focus-visible { outline: 2px solid var(--ak-result); outline-offset: -3px; }
+.tft-match .tft-overview-result { grid-area: result; align-self: center; display: grid; justify-items: start; gap: 5px; min-width: 0; }
+.tft-match .place {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ak-result);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.tft-match .place small { margin-left: 4px; color: inherit; font-size: 10px; font-weight: 600; }
+.tft-match .meta, .tft-match .match-time { max-width: 100%; color: var(--ak-dim); text-align: left; font-size: 11px; white-space: normal; }
+.tft-match .meta strong { color: var(--ak-ink); font-size: 12px; overflow-wrap: anywhere; }
+.tft-match .meta small, .tft-match .match-time span, .tft-match .match-time small { display: block; color: inherit; font-size: inherit; }
+.tft-match .tft-overview-main { grid-area: middle; align-self: center; display: grid; gap: 5px; min-width: 0; margin: 4px 0; }
+.tft-match .tft-overview-facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; min-width: 0; }
+
+/* MatchCardOverview: w-42, grid-flow-col grid-cols-2, size-4, gap-0.5,
+ * truncate text-xs, and queried font-bold/ring-1. */
+.tft-match .tft-overview-roster {
+  grid-area: roster;
+  align-self: center;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(18px, auto));
+  gap: 2px 5px;
+  width: 168px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 4px 0;
+}
+.tft-match .tft-overview-player { display: flex; align-items: center; gap: 3px; min-width: 0; padding: 1px; border-radius: 3px; color: var(--ak-dim); font-size: 11px; }
+.tft-match .tft-overview-player .portrait { width: 16px; height: 16px; border-radius: 3px; }
+.tft-match .tft-overview-player.queried { background: var(--ak-highlight); color: var(--ak-ink); font-weight: 700; }
+.tft-match .tft-overview-player.queried .portrait { box-shadow: 0 0 0 1px var(--ak-result); }
+.tft-match .tft-roster-rank { flex: none; font-variant-numeric: tabular-nums; }
+.tft-match .fighter-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tft-match .tft-expand {
+  grid-area: expand;
+  display: grid;
+  place-items: center;
+  margin-block: -4px;
+  border-left: 1px solid var(--ak-divider);
+  background: var(--ak-expand);
+  color: var(--ak-dim);
+  transition: background-color .16s;
+}
+.tft-match > summary:hover .tft-expand { background-color: var(--ak-expand-hover); }
+.tft-match .tft-expand::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.tft-match[open] .tft-expand::before { transform: rotate(225deg) translate(-1px, -1px); }
+
+/* TFT mapping: the icon and each actual item label stay in the same unit tile.
+ * No hex coordinates, fabricated slot fillers, or item image guesses. */
+.tft-match .tft-board { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.tft-match .unit-card.tft-unit-card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  flex: 0 0 66px;
+  gap: 2px;
+  width: 66px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 1px;
+  border: 0;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.2;
+}
+.tft-match .portrait { display: grid; place-items: center; flex: none; position: relative; overflow: hidden; border: 1px solid var(--ak-divider); background: var(--ak-chip); color: var(--ak-dim); }
+.tft-match .tft-unit-card .portrait { width: 34px; height: 34px; border-radius: 4px; }
+.tft-match .portrait > svg { display: block; width: 100%; height: 100%; }
+.tft-match .tft-unit-stars {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  padding: 1px 2px;
+  border-radius: 2px;
+  background: #141416eb;
+  color: var(--ak-star);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+}
+.tft-match .tft-unit-name { max-width: 100%; font-weight: 600; overflow-wrap: anywhere; }
+.tft-match .tft-equipment { display: grid; gap: 2px; justify-items: center; width: 100%; min-width: 0; }
+.tft-match .tft-item, .tft-match .tft-fact-chip {
+  max-width: 100%;
+  border: 1px solid var(--ak-divider);
+  border-radius: 3px;
+  background: var(--ak-chip);
+  padding: 1px 3px;
+  overflow-wrap: anywhere;
+}
+.tft-match .tft-item { font-size: 9px; }
+.tft-match .tft-level, .tft-match .tft-no-items, .tft-match .tft-unknown { color: var(--ak-dim); font-size: 11px; }
+.tft-match .tft-fact-group { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px; min-width: 0; max-width: 100%; }
+.tft-match .tft-fact-label { margin-right: 3px; color: var(--ak-dim); font-size: 11px; }
+.tft-match .tft-fact-chip { font-size: 10px; line-height: 1.25; }
+
+/* MatchCardDetails: mt-1, p-2, rounded neutral border. TeamTable: compact
+ * h-8 header, gap-1/0.5, and distinct queried-row tone. */
+.tft-match .detail.tft-detail { margin-top: 4px; padding: 8px; border: 1px solid var(--ak-border); border-radius: 4px; background: var(--ak-surface); }
+.tft-match .tft-detail-title { margin: 0 0 8px; font-size: 13px; }
+.tft-match .tft-player-boards { display: grid; gap: 4px; }
+.tft-match .fighter { min-width: 0; margin: 0; border: 1px solid var(--ak-divider); border-radius: 4px; background: transparent; }
+.tft-match .fighter.queried { border-color: var(--ak-border); background: var(--ak-tint); }
+.tft-match .tft-fighter-head { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px; background: var(--ak-chip); font-size: 12px; }
+.tft-match .tft-fighter-head .fighter-rank { color: var(--ak-dim); }
+.tft-match .tft-fighter-head .fighter-name { margin: 0; font-size: 12px; }
+.tft-match .tft-fighter-head .tft-level { flex-shrink: 0; }
+.tft-match .tft-queried { margin-left: auto; flex-shrink: 0; color: var(--ak-result); font-size: 11px; font-weight: 650; }
+.tft-match .fighter-body.tft-fighter-body { display: grid; gap: 5px; min-width: 0; padding: 6px 8px; border-top: 1px solid var(--ak-divider); background: transparent; }
+.tft-match .tft-fighter-body .tft-unit-card { flex-basis: 75px; width: 75px; }
+.tft-match .tft-fighter-body .tft-item { font-size: 10px; }
+
+@container tft-card (max-width: 655px) {
+  .tft-match > summary.tft-overview {
+    grid-template-areas: 'result middle expand' 'roster roster expand';
+    grid-template-columns: 60px minmax(0, 1fr) 24px;
+    padding-left: 8px;
+  }
+  .tft-match .tft-overview-roster { width: 100%; }
+}
+@container tft-card (max-width: 400px) {
+  .tft-match > summary.tft-overview {
+    grid-template-areas: 'result result expand' 'middle middle expand' 'roster roster expand';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 20px;
+    gap: 4px;
+  }
+  .tft-match .tft-overview-result { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tft-match .tft-expand { transition: none; }
+}
