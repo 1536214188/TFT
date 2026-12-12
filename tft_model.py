@@ -138,17 +138,32 @@ def participant_alias(row):
 
 
 def output_player(row, queried, catalog):
+    history = obj(catalog.get('history'))
     def named(kind, key):
-        return obj(catalog.get(kind)).get(key, key)
+        private = obj(obj(history.get(kind)).get(key))
+        return private.get('name') or obj(catalog.get(kind)).get(key, key)
 
+    unit_meta = obj(history.get('units'))
+    item_meta = obj(history.get('items'))
+    trait_meta = obj(history.get('traits'))
     name, tag = participant_alias(row)
     units = []
     for unit in seq(row.get('units'))[:36]:
         unit = obj(unit)
         key = label(unit.get('character_id') or unit.get('characterId'))
         if key:
-            items = [named('items', s) for i in seq(unit.get('itemNames'))[:8] if (s := label(i))]
-            units.append({'name': named('units', key), 'tier': number(unit.get('tier')), 'items': items,
+            item_ids = [s for i in seq(unit.get('itemNames'))[:8] if (s := label(i))]
+            meta = obj(unit_meta.get(key))
+            item_details = [{'name': named('items', item_id),
+                             'icon': label(obj(item_meta.get(item_id)).get('icon')),
+                             'description': label(obj(item_meta.get(item_id)).get('description'), 1600)}
+                            for item_id in item_ids]
+            cost = number(meta.get('cost'))
+            units.append({'id': key, 'name': named('units', key), 'tier': number(unit.get('tier')),
+                          'items': [named('items', item) for item in item_ids], 'itemIds': item_ids,
+                          'itemMetadata': item_details, 'cost': cost or None,
+                          'icon': label(meta.get('icon')), 'ability': obj(meta.get('ability')),
+                          'traits': [named('traits', x) for x in seq(meta.get('traits')) if label(x)],
                           'portrait': number(named('portraits', key), -1)})
     traits = []
     for trait in seq(row.get('traits'))[:48]:
@@ -156,7 +171,11 @@ def output_player(row, queried, catalog):
         key = label(trait.get('name'))
         tier = number(trait.get('tier_current') or trait.get('tierCurrent'))
         if key and tier > 0:
-            traits.append({'name': named('traits', key), 'tier': tier, 'size': number(trait.get('num_units'))})
+            meta = obj(trait_meta.get(key))
+            traits.append({'id': key, 'name': named('traits', key), 'tier': tier,
+                           'size': number(trait.get('num_units') or trait.get('numUnits')), 'icon': label(meta.get('icon')),
+                           'description': label(meta.get('description'), 1600), 'levels': seq(meta.get('levels')),
+                           'champions': seq(meta.get('champions'))})
     raw_augments = row.get('augments')
     augments = None
     if isinstance(raw_augments, list):
@@ -202,11 +221,14 @@ def parse_history(payload, queried_id, catalog=None, *, identities=None):
                 name, tag = participant_alias(p)
                 if puuid and name:
                     identities.add((puuid, name, tag))
-        board = [output_player(p, p.get('puuid') == queried_id, catalog) for p in board_rows]
+        set_number = number(g.get('tft_set_number'))
+        metadata = catalog.get('history18' if set_number == 18 else 'history')
+        game_catalog = {**catalog, 'history': metadata if set_number == obj(metadata).get('set') else {}}
+        board = [output_player(p, p.get('puuid') == queried_id, game_catalog) for p in board_rows]
         board.sort(key=lambda x: x['placement'])
         rows.append({'queue': queue, 'mode': queue_name(queue), 'at': at if 0 < at < 4_200_000_000_000 else 0,
                      'duration': max(0, number(g.get('game_length') or g.get('gameDuration'))), 'placement': placement,
-                     'set': number(g.get('tft_set_number')), 'participants': board})
+                     'set': set_number, 'participants': board})
     return sorted(rows, key=lambda x: x['at'], reverse=True)
 
 

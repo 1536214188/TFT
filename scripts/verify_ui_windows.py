@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import catalog, server_for
-from tft_model import summary
+from tft_model import output_player, summary
 from browser_smoke_windows import smoke
 
 
@@ -33,6 +33,17 @@ def sample():
         queue = 1090 if i%3==2 else 1100
         games.append({'queue':queue, 'mode':'匹配' if queue==1090 else '排位', 'at':1788147600000-i*32100000,
                       'duration':1977-i*17, 'placement':own, 'set':17, 'participants':players})
+    if 'history18' in info:
+        for match in games[:2]:
+            match['set'] = 18
+            player = match['participants'][match['placement']-1]
+            row = {'units': [{'character_id':'DA_18_Varus','tier':2,'itemNames':[
+                'DA_18_EmblemDefender','DA_HandOfJustice','DA_InfinityEdge']},
+                {'character_id':'DA_18_Varus','tier':1}],
+                'traits':[{'name':'DA_18_Defender','tier_current':1,'num_units':3}]}
+            enriched = output_player(row, True, {**info, 'history': info['history18']})
+            player['units'][:2] = enriched['units']
+            player['traits'] = enriched['traits']
     members = []
     for self, name, role, records in [(True,'示例 · 我的战绩','房主',games),(False,'示例 · 小队成员','成员',games[1:])]:
         members.append({'name':name, 'isSelf':self, 'role':role, 'history':records, 'error':'',
@@ -92,7 +103,9 @@ if __name__ == '__main__':
         thread.start()
         try:
             print('UI fixture: synthetic data, not live TFT history', flush=True)
-            smoke(f'http://127.0.0.1:{server.server_port}/', sys.argv[1] if len(sys.argv)>1 else None, room_change=change, fixture_search=True, opgg=True, mini_change=mini_change)
+            smoke(f'http://127.0.0.1:{server.server_port}/', sys.argv[1] if len(sys.argv)>1 else None,
+                  room_change=change, fixture_search=True, opgg='--local-only' not in sys.argv,
+                  mini_change=mini_change, history_catalog=data['members'][0]['history'][0]['set'] == 18)
         finally:
             server.shutdown()
             thread.join()

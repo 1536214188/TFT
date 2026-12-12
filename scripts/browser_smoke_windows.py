@@ -11,7 +11,7 @@ import urllib.request
 import websocket
 
 
-def smoke(base, screenshot=None, room_change=None, fixture_search=False, opgg=False, mini_change=None):
+def smoke(base, screenshot=None, room_change=None, fixture_search=False, opgg=False, mini_change=None, history_catalog=False):
     chrome = Path(os.environ['ProgramFiles'])/'Google/Chrome/Application/chrome.exe'
     if not chrome.is_file():
         chrome = Path(os.environ['ProgramFiles(x86)'])/'Microsoft/Edge/Application/msedge.exe'
@@ -56,6 +56,7 @@ def smoke(base, screenshot=None, room_change=None, fixture_search=False, opgg=Fa
                     time.sleep(.15)
                 raise AssertionError(f'Browser did not reach {expression}')
             cdp('Runtime.enable')
+            cdp('Emulation.setFocusEmulationEnabled', enabled=True)
             cdp('Emulation.setDeviceMetricsOverride', width=1280, height=850, deviceScaleFactor=1, mobile=False)
             cdp('Page.navigate', url=base)
             wait('document.querySelectorAll(".match").length > 0')
@@ -65,6 +66,27 @@ def smoke(base, screenshot=None, room_change=None, fixture_search=False, opgg=Fa
             assert evaluate('document.querySelector("#status").dataset.connected') == 'true'
             assert evaluate('document.querySelectorAll(".member").length') >= 1
             assert evaluate('document.querySelectorAll(".metric").length') == 4
+            def verify_history(surface, suffix):
+                scope = f'document.querySelector({json.dumps(surface)})'
+                unit = f'{scope}.querySelector(".tft-unit-card")'
+                portrait = f'{unit}.querySelector(".portrait")'
+                trait = f'{scope}.querySelector(".tft-traits .tft-fact-chip")'
+                tip = 'document.getElementById("tft-history-tooltip")'
+                wait(f'[{portrait},{trait}].every(n => n?.querySelector("img")?.naturalWidth > 0) && [...{unit}.querySelectorAll(".tft-item-icon")].filter(i=>i.naturalWidth).length===3')
+                assert evaluate(f'(() => {{ const u={unit}; const p={portrait}; const r=p.getBoundingClientRect(); const s=u.querySelector(".tft-unit-stars"); const next=u.nextElementSibling; return u.dataset.stars=== "2" && next.dataset.stars === "1" && !next.querySelector(".tft-equipment") && getComputedStyle(p).borderTopColor !== getComputedStyle(next.querySelector(".portrait")).borderTopColor && s.getBoundingClientRect().bottom <= r.top && [...u.querySelectorAll(".tft-item")].every(i=>{{ const a=i.getBoundingClientRect(); return a.left>=r.left && a.right<=r.right && a.bottom<=r.bottom; }}); }})()')
+                evaluate(f'{portrait}.dispatchEvent(new PointerEvent("pointerenter"))')
+                assert evaluate(f'{tip}.textContent.includes("穿刺之箭")')
+                evaluate(f'{portrait}.dispatchEvent(new PointerEvent("pointerleave")); {trait}.focus({{preventScroll:true}})')
+                assert evaluate(f'{tip}.textContent.includes("护甲和魔法抗性") && {tip}.querySelectorAll(".tft-tooltip-champion").length > 0')
+                if screenshot:
+                    import base64
+                    output = Path(screenshot)
+                    output.with_name(output.stem+suffix+'.png').write_bytes(base64.b64decode(cdp('Page.captureScreenshot',format='png')['data']))
+                evaluate(f'{trait}.dispatchEvent(new KeyboardEvent("keydown",{{key:"Escape"}})); {trait}.blur()')
+                assert evaluate(f'!{tip}')
+            if history_catalog:
+                verify_history('.match > summary', '-s18')
+                print('S18 history: in-frame items, no empty slots, star borders, skill and trait tooltips verified', flush=True)
             evaluate('document.querySelector(".match > summary").click()')
             wait('document.querySelectorAll(".match[open] .fighter").length > 0')
             players = evaluate('document.querySelectorAll(".match[open] .fighter").length')
@@ -111,7 +133,7 @@ def smoke(base, screenshot=None, room_change=None, fixture_search=False, opgg=Fa
             evaluate('document.querySelector(".match > summary").click()')
             wait('document.querySelectorAll(".match[open] .fighter").length === 8')
             if fixture_search:
-                assert evaluate('document.querySelector(".match[open]").textContent.includes("神赐锻炉") && document.querySelector(".match[open] .tft-item").textContent==="无尽之刃"')
+                assert evaluate('document.querySelector(".match[open]").textContent.includes("神赐锻炉") && Array.from(document.querySelectorAll(".match[open] .tft-item")).some(x => x.getAttribute("aria-label")==="无尽之刃")')
                 evaluate('document.querySelector("#player-search-open").click()')
                 wait('document.querySelector("#player-search").open')
                 def search(query):
@@ -138,12 +160,15 @@ def smoke(base, screenshot=None, room_change=None, fixture_search=False, opgg=Fa
                 time.sleep(.35)
                 Path(screenshot).write_bytes(base64.b64decode(cdp('Page.captureScreenshot', format='png')['data']))
             evaluate('document.querySelector("#nav-lobby").click()')
-            evaluate('document.querySelectorAll(".roster-card").forEach((c,i)=>{c.querySelector(".roster-name").textContent="队员 "+(i+1);c.querySelectorAll(".roster-recent-row").forEach(r=>r.setAttribute("aria-label",r.getAttribute("aria-label").replace(/^.*?，/,"对局，")))})')
             assert evaluate('!document.querySelector("#view-lobby").hidden && document.querySelector("#view-history").hidden')
+            if history_catalog:
+                verify_history('.roster-recent-row', '-s18-squad')
+                verify_history('.roster-card:nth-child(2) .roster-recent-row', '-s18-teammate')
+                print('S18 squad: both members share the same tested history UI', flush=True)
             cards = evaluate('document.querySelectorAll(".roster-card").length')
             assert cards == 2, 'Fixture must show independent cards for both members'
             assert evaluate('Array.from(document.querySelectorAll(".roster-card")).every(c=>c.querySelectorAll(".roster-stat").length===3 && c.querySelectorAll(".roster-recent-row").length===7 && c.querySelectorAll(".roster-common .portrait").length===6)'), 'Room cards lack inline statistics, unit strip or recent matches'
-            assert evaluate('Array.from(document.querySelectorAll(".roster-recent-row")).every(row=>row.querySelectorAll(".roster-board-unit").length===8 && row.querySelector(".roster-board-traits").textContent.includes("人口 8"))')
+            assert evaluate('Array.from(document.querySelectorAll(".roster-recent-row")).every(row=>row.querySelectorAll(".tft-unit-card").length===8 && row.querySelector(".roster-board-traits").textContent.includes("人口 8"))')
             assert evaluate('document.querySelector(".roster-card .roster-tag").textContent') == '#DEMO'
             assert evaluate('document.querySelector(".roster-card .roster-level").textContent.includes("Lv.78") && !document.querySelectorAll(".roster-card")[1].querySelector(".roster-level")')
             assert evaluate('document.querySelector(".roster-card").getBoundingClientRect().width > 700')

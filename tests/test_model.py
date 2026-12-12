@@ -43,6 +43,63 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(result[0]['participants'][1]['units'][0]['portrait'],27)
         self.assertEqual(result[0]['participants'][1]['units'][0]['name'],'示例棋子')
 
+    def test_history_preserves_unit_item_and_trait_ids_with_cost_metadata(self):
+        sample = game('m5', 1700000000000, 2)
+        sample['json']['tft_set_number'] = 19
+        unit = sample['json']['participants'][1]['units'][0]
+        unit['character_id'] = 'DA_19_Ahri'
+        unit['itemNames'] = ['DA_AdaptiveHelm']
+        sample['json']['participants'][1]['traits'][0]['name'] = 'DA_Arcanist19'
+        catalog = {'units': {'DA_19_Ahri': '阿狸'}, 'items': {'DA_AdaptiveHelm': '适应性头盔'},
+                   'traits': {'DA_Arcanist19': '法师'},
+                   'history': {'set': 19, 'units': {'DA_19_Ahri': {'cost': 4}}}}
+
+        player = model.parse_history({'games': [sample]}, SELF, catalog)[0]['participants'][1]
+
+        self.assertEqual(player['units'][0]['id'], 'DA_19_Ahri')
+        self.assertEqual(player['units'][0]['cost'], 4)
+        self.assertEqual(player['units'][0]['itemIds'], ['DA_AdaptiveHelm'])
+        self.assertEqual(player['traits'][0]['id'], 'DA_Arcanist19')
+
+    def test_history_resolves_unit_item_and_trait_tooltip_metadata(self):
+        sample = game('m6', 1700000000000, 2)
+        sample['json']['tft_set_number'] = 19
+        sample['json']['participants'][1]['units'][0]['character_id'] = 'DA_19_Ahri'
+        sample['json']['participants'][1]['units'][0]['itemNames'] = ['DA_AdaptiveHelm']
+        sample['json']['participants'][1]['traits'][0].update(name='DA_Arcanist19', num_units=2)
+        catalog = {'units': {'DA_19_Ahri': '阿狸'}, 'items': {'DA_AdaptiveHelm': '适应性头盔'},
+                   'traits': {'DA_Arcanist19': '法师'},
+                   'history': {'set': 19,
+                       'units': {'DA_19_Ahri': {'cost': 4, 'icon': 'units/DA_19_Ahri.png',
+                           'ability': {'name': '让星火坠落', 'description': '向目标发射狐火。'},
+                           'traits': ['DA_Arcanist19']}},
+                       'items': {'DA_AdaptiveHelm': {'icon': 'items/DA_AdaptiveHelm.png',
+                           'description': '获得额外法力值。'}},
+                       'traits': {'DA_Arcanist19': {'icon': 'traits/DA_Arcanist19.png',
+                           'description': '你的队伍获得法术加成。',
+                           'levels': [{'count': 2, 'description': '获得法术加成。'}],
+                           'champions': [{'key': 'DA_19_Ahri', 'name': '阿狸', 'cost': 4,
+                                          'icon': 'units/DA_19_Ahri.png'}]}}}}
+
+        player = model.parse_history({'games': [sample]}, SELF, catalog)[0]['participants'][1]
+        unit = player['units'][0]
+        trait = player['traits'][0]
+
+        self.assertEqual((unit['id'], unit['name'], unit['cost']), ('DA_19_Ahri', '阿狸', 4))
+        self.assertEqual(unit['icon'], 'units/DA_19_Ahri.png')
+        self.assertEqual(unit['ability'], catalog['history']['units']['DA_19_Ahri']['ability'])
+        self.assertEqual(unit['traits'], ['法师'])
+        self.assertEqual(unit['itemIds'], ['DA_AdaptiveHelm'])
+        self.assertEqual(unit['itemMetadata'][0]['description'], '获得额外法力值。')
+        self.assertEqual(trait['id'], 'DA_Arcanist19')
+        self.assertEqual(trait['icon'], 'traits/DA_Arcanist19.png')
+        self.assertEqual(trait['description'], '你的队伍获得法术加成。')
+        self.assertEqual(trait['levels'][0]['count'], 2)
+        self.assertEqual(trait['champions'][0]['name'], '阿狸')
+        sample['json']['tft_set_number'] = 18
+        old = model.parse_history({'games': [sample]}, SELF, catalog)[0]['participants'][1]
+        self.assertEqual((old['units'][0]['icon'], old['units'][0]['ability'], old['traits'][0]['description']), ('', {}, ''))
+
     def test_participant_augments_use_only_structured_lists_and_item_catalog(self):
         missing = game('missing', 1, 2)
         empty = game('empty', 2, 2)

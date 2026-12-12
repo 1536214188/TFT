@@ -22,6 +22,9 @@ Thumbs.db
 # Local game data and artwork: do not publish without permission.
 /assets/catalog.zh.json
 /assets/opgg.zh.json
+/assets/history.zh.json
+/assets/history-s18.zh.json
+/assets/history-icons/
 /assets/portraits.json
 /web/opgg-portraits.webp
 /web/portraits.webp

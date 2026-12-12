@@ -5,6 +5,91 @@
 'use strict';
 
 // Classic script: app.js supplies el, portrait, date and animateDetails at call time.
+function historyIcon(path, className, alt = '', onError = () => {}) {
+  if (!/^(units|items|traits)\/[A-Za-z0-9_-]+\.png$/.test(path || '')) return null;
+  const img = document.createElement('img');
+  img.className = className;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.alt = alt;
+  img.src = `/history-icons/${path}`;
+  img.addEventListener('error', () => { img.remove(); onError(); }, {once:true});
+  return img;
+}
+
+function historyTooltip(kind, data) {
+  const tip = el('span', `tft-tooltip tft-tooltip-${kind}`);
+  tip.setAttribute('role', 'tooltip');
+  const heading = el('strong', 'tft-tooltip-title', data.name);
+  tip.append(heading);
+  if (kind === 'unit') {
+    const ability = data.ability || {};
+    const stats = [data.cost ? `${data.cost} 费` : '', data.tier > 0 ? `${data.tier} 星` : ''].filter(Boolean);
+    if (stats.length) tip.append(el('span', 'tft-tooltip-copy', stats.join(' · ')));
+    if (ability.name) tip.append(el('b', 'tft-tooltip-subtitle', ability.name));
+    if (ability.description) tip.append(el('span', 'tft-tooltip-copy', ability.description));
+    if (data.traits?.length) tip.append(el('span', 'tft-tooltip-copy', `羁绊：${data.traits.join(' · ')}`));
+    if (data.items?.length) tip.append(el('span', 'tft-tooltip-copy', `装备：${data.items.join('、')}`));
+    return tip;
+  }
+  if (data.description) tip.append(el('span', 'tft-tooltip-copy', data.description));
+  const active = (data.levels || []).filter(x => Number(x.count) <= Number(data.size)).reduce((max, x) => Math.max(max, Number(x.count)), 0);
+  for (const level of data.levels || []) {
+    if (level.description) tip.append(el('span', `tft-tooltip-copy${Number(level.count) === active ? ' tft-tooltip-active' : ''}`,
+      `(${level.count}) ${level.description.replace(/^\s*\(\d+\)\s*/, '')}`));
+  }
+  if (data.champions?.length) {
+    const members = el('span', 'tft-tooltip-champions');
+    for (const champ of data.champions) {
+      const member = el('span', 'tft-tooltip-champion');
+      const icon = historyIcon(champ.icon, 'tft-tooltip-champion-icon');
+      if (icon) member.append(icon);
+      member.append(el('span', '', champ.name));
+      members.append(member);
+    }
+    tip.append(members);
+  }
+  return tip;
+}
+
+let currentHistoryTip;
+function closeHistoryTip() {
+  if (!currentHistoryTip) return;
+  currentHistoryTip.node.removeAttribute('aria-describedby');
+  currentHistoryTip.tip.remove();
+  currentHistoryTip = null;
+}
+function appendHistoryTooltip(node, kind, data) {
+  node.tabIndex = 0;
+  node.setAttribute('aria-label', data.name);
+  const open = () => {
+    if (currentHistoryTip?.node === node) return;
+    closeHistoryTip();
+    const tip = historyTooltip(kind, data);
+    tip.id = 'tft-history-tooltip';
+    document.body.append(tip);
+    node.setAttribute('aria-describedby', tip.id);
+    currentHistoryTip = {node, tip};
+    const anchor = node.getBoundingClientRect();
+    const {width, height} = tip.getBoundingClientRect();
+    tip.style.left = `${Math.max(8, Math.min(anchor.left, innerWidth - width - 8))}px`;
+    const above = anchor.top - height - 6;
+    tip.style.top = `${Math.max(8, Math.min(above >= 8 ? above : anchor.bottom + 6, innerHeight - height - 8))}px`;
+  };
+  const close = () => { if (currentHistoryTip?.node === node) closeHistoryTip(); };
+  node.addEventListener('pointerenter', open);
+  node.addEventListener('pointerleave', () => { if (document.activeElement !== node) close(); });
+  node.addEventListener('focus', open);
+  node.addEventListener('blur', close);
+  node.addEventListener('keydown', e => {
+    if (e.key === 'Escape') close();
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); open(); }
+  });
+}
+window.addEventListener('scroll', closeHistoryTip, true);
+window.addEventListener('resize', closeHistoryTip);
+document.addEventListener('desk:view', closeHistoryTip);
+
 function tftMatchRow(match) {
   const players = [...match.participants].sort((a, b) => a.placement - b.placement);
   const queried = players.find(p => p.queried);
@@ -62,7 +147,7 @@ function tftMatchRow(match) {
   const arrow = el('span', 'tft-expand');
   arrow.setAttribute('aria-hidden', 'true');
   heading.append(resultColumn, main, roster, arrow);
-  heading.title = [mode, set, placement, at, duration].join(' · ');
+
   root.append(heading);
 
   // MatchCard's KeepAlive behavior: defer the complete table until first open.
@@ -80,30 +165,40 @@ function tftMatchRow(match) {
   return root;
 }
 
-function tftHistoryUnit(unit, expanded = false) {
+function tftHistoryUnit(unit) {
   const card = el('span', 'unit-card tft-unit-card');
+  if (unit.tier >= 1 && unit.tier <= 4) card.dataset.stars = String(unit.tier);
+  const face = el('span', 'tft-unit-face');
+  const frame = el('span', 'tft-unit-frame');
   const icon = portrait(unit);
-  card.title = icon.title;
-  icon.setAttribute('aria-hidden', 'true');
+  icon.removeAttribute('title');
   const name = el('span', 'tft-unit-name', unit.name);
   if (unit.tier > 0) {
-    const stars = el('span', 'tft-unit-stars', `★${unit.tier}`);
-    stars.setAttribute('aria-label', `${unit.tier} 星`);
-    icon.append(stars);
+    const stars = el('span', 'tft-unit-stars', '★'.repeat(Math.min(4, unit.tier)));
+    stars.setAttribute('aria-hidden', 'true');
+    face.append(stars);
   }
-  card.append(icon, name);
+  frame.append(icon);
+  face.append(frame, name);
+  appendHistoryTooltip(icon, 'unit', unit);
+
   if (unit.items.length) {
     const equipment = el('span', 'tft-equipment');
     equipment.setAttribute('aria-label', '装备');
-    for (const item of unit.items) {
-      const tag = el('span', 'tft-item', item);
-      tag.title = item;
+    for (const [index, item] of unit.items.slice(0, 3).entries()) {
+      const data = {...unit.itemMetadata?.[index], name: item};
+      const tag = el('span', 'tft-item');
+      const icon = historyIcon(data.icon, 'tft-item-icon', '', () => {
+        tag.classList.remove('has-icon'); tag.textContent = '·';
+      });
+      if (icon) { tag.classList.add('has-icon'); tag.append(icon); }
+      else tag.textContent = '·';
+      appendHistoryTooltip(tag, 'item', data);
       equipment.append(tag);
     }
-    card.append(equipment);
-  } else if (expanded) {
-    card.append(el('span', 'tft-no-items', '无装备'));
+    frame.append(equipment);
   }
+  card.append(face);
   return card;
 }
 
@@ -116,19 +211,26 @@ function tftHistoryFacts(player, expanded = false) {
     if (!values.length && !expanded) return;
     const group = el('span', `tft-fact-group ${kind}`);
     group.append(el('span', 'tft-fact-label', label));
-    for (const [value, description] of values) {
-      const tag = el('span', 'tft-fact-chip', value);
-      tag.title = description;
+    for (const entry of values) {
+      const tag = el('span', 'tft-fact-chip');
+      if (typeof entry === 'string') {
+        tag.textContent = tag.title = entry;
+      } else {
+        const caption = el('span', '', entry.name);
+        const icon = historyIcon(entry.icon, 'tft-trait-icon', '', () => { caption.hidden = false; });
+        if (icon) { caption.hidden = true; tag.append(icon); }
+        tag.append(caption);
+        if (entry.size > 0) tag.append(el('span', 'tft-trait-count', entry.size));
+        appendHistoryTooltip(tag, 'trait', entry);
+      }
       group.append(tag);
     }
     if (!values.length) group.append(el('span', 'tft-unknown', emptyText));
     groups.push(group);
   }
-  addGroup('tft-augments', '强化', (augments ?? []).map(value => [value, value]),
+  addGroup('tft-augments', '强化', augments ?? [],
     augments == null ? '未返回' : '无');
-  addGroup('tft-traits', '羁绊', traits.map(t => [
-    `${t.name}${t.size > 0 ? ` ${t.size}` : ''}`, `${t.name} · ${t.tier} 阶${t.size > 0 ? ` · ${t.size} 个弈子` : ''}`
-  ]), '无已激活羁绊');
+  addGroup('tft-traits', '羁绊', traits, '无已激活羁绊');
   return groups;
 }
 
@@ -147,7 +249,7 @@ function tftHistoryPlayerBoard(player) {
   if (player.queried) header.append(el('span', 'tft-queried', '所选棋手'));
   const body = el('div', 'fighter-body tft-fighter-body');
   const board = el('div', 'unit-grid tft-board');
-  for (const unit of player.units) board.append(tftHistoryUnit(unit, true));
+  for (const unit of player.units) board.append(tftHistoryUnit(unit));
   if (!player.units.length) board.append(el('span', 'tft-unknown', '此记录未返回阵容。'));
   body.append(board, ...tftHistoryFacts(player, true));
   article.append(header, body);

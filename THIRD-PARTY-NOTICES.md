@@ -34,4 +34,6 @@ SOFTWARE.
 
 ## TFT data and game artwork
 
-Public composition statistics and augment descriptions load on demand from OP.GG MCP. No OP.GG datasets are bundled. The optional S19 name and icon lookup uses MetaTFT's public TFTSet19 zh_CN lookup and image CDN. TFT game artwork belongs to the respective rights holders. TFT Desk is not endorsed by Riot Games, Tencent, MetaTFT, or OP.GG.
+Public composition statistics and augment descriptions load on demand from OP.GG MCP. The optional companion S19 name and icon lookup uses MetaTFT's public TFTSet19 zh_CN lookup and image CDN. The optional private S19 history catalog uses Riot Data Dragon 16.24.1 for names and artwork and can use locally supplied OP.GG S19 descriptions. These generated files are excluded from source control; do not redistribute them or binaries that bundle them without checking the applicable permissions. TFT game artwork belongs to the respective rights holders. TFT Desk is not endorsed by Riot Games, Tencent, MetaTFT, or OP.GG.
+
+The optional private S18 history catalog uses the pinned CommunityDragon 16.18 zh_CN TFT data and artwork. Some calculated spell values are not present in the source. The same local-only distribution restrictions apply.

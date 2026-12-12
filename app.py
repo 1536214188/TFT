@@ -50,6 +50,23 @@ def catalog():
         names['portraits'] = json.loads((ROOT/'assets/portraits.json').read_text(encoding='utf-8'))
     except (OSError, ValueError):
         pass
+    try:
+        history = json.loads((ROOT/'assets/history.zh.json').read_text(encoding='utf-8'))
+        if isinstance(history, dict) and history.get('version') == '16.24.1' and history.get('set') == 19:
+            names['history'] = history
+            for kind in ('units', 'items', 'traits'):
+                localized = names.setdefault(kind, {})
+                for key, value in history.get(kind, {}).items():
+                    if isinstance(value, dict) and value.get('name'):
+                        localized.setdefault(key, value['name'])
+    except (OSError, ValueError):
+        pass
+    try:
+        history = json.loads((ROOT/'assets/history-s18.zh.json').read_text(encoding='utf-8'))
+        if isinstance(history, dict) and history.get('set') == 18:
+            names['history18'] = history
+    except (OSError, ValueError):
+        pass
     return names
 
 
@@ -64,7 +81,7 @@ THEMES = frozenset(('default', 'light', 'sakura', 'butter', 'mint', 'dark', 'gra
 
 
 def server_for(port, load, watch=activity, names=None, room=None, reload=None, search=None, appearance_path=None,
-               opgg=None, opgg_refresh=None, companion=None, mini=None):
+               opgg=None, opgg_refresh=None, companion=None, mini=None, history_icon_root=None):
     cache = {}
     windows = {'opgg': companion, 'mini': mini}
     window_paths = {f'/api/{key}/window': (key, window) for key, window in windows.items()}
@@ -259,7 +276,18 @@ def server_for(port, load, watch=activity, names=None, room=None, reload=None, s
                     self.reply(200, (ROOT/'web'/name).read_bytes(), content)
                 except FileNotFoundError:
                     self.reply(404)
-            elif self.path == '/favicon.ico':
+            elif re.fullmatch(r'/history-icons/(units|items|traits)/[A-Za-z0-9_-]+\.png', self.path):
+                try:
+                    root = history_icon_root or (ROOT/'assets/history-icons')
+                    asset_root = Path(root).resolve(strict=True)
+                    target = (asset_root/path.removeprefix('/history-icons/')).resolve(strict=True)
+                    target.relative_to(asset_root)
+                    if not target.is_file() or target.suffix.lower() != '.png':
+                        raise ValueError
+                    self.reply(200, target.read_bytes(), 'image/png')
+                except (OSError, RuntimeError, ValueError):
+                    self.reply(404)
+            elif path == '/favicon.ico':
                 self.reply(204)
             else:
                 self.reply(404)

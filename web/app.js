@@ -44,6 +44,8 @@ function portrait(unit, stars = false) {
     tile.append(el('span','initial',initial(unit.name)));
   }
   if (stars && unit.tier > 1) tile.append(el('span','tier',`★${unit.tier}`));
+  const local = historyIcon(unit.icon, 'history-portrait-icon');
+  if (local) tile.append(local);
   return tile;
 }
 function strip(units, limit = 10) {
@@ -127,27 +129,24 @@ function rosterCard(member, index) {
   const recent = el('div','roster-recent');
   recent.append(el('h3','roster-recent-heading',`最近 ${Math.min(7,history.length)} 局 · 共 ${summary.count} 局`));
   history.slice(0,7).forEach((match,matchIndex)=>{
-    const row = el('button',`roster-recent-row ${resultClass(match.placement)}`);
-    row.type = 'button';
+    const row = el('div',`roster-recent-row ${resultClass(match.placement)} tft-history-preview`);
     row.dataset.matchIndex = String(matchIndex);
     const player = match.participants.find(p=>p.queried);
     const units = player?.units || [];
     const meta = el('span','roster-match-meta'), board = el('span','roster-board'), lineup = el('span','roster-lineup');
     meta.append(el('strong','',match.mode),el('small','',date(match.at)));
-    for (const unit of units) {
-      const slot = el('span','roster-board-unit');
-      slot.append(portrait(unit,true),el('span','roster-unit-name',unit.name));
-      if (unit.items.length) slot.append(el('span','roster-unit-items','▪'.repeat(unit.items.length)));
-      slot.title = [unit.name,unit.tier ? `${unit.tier} 星` : '',...unit.items].filter(Boolean).join(' · ');
-      lineup.append(slot);
-    }
+    for (const unit of units) lineup.append(tftHistoryUnit(unit));
     if (!units.length) lineup.append(el('span','muted','此局未返回阵容'));
     board.append(lineup);
-    const traits = [player?.level ? `人口 ${player.level}` : '', ...(player?.traits || []).map(t=>`${t.name}${t.size ? ' '+t.size : ''}`)].filter(Boolean);
-    if (traits.length) board.append(el('small','roster-board-traits',traits.join(' · ')));
-    row.setAttribute('aria-label',`${name}，${match.mode}，第 ${match.placement} 名，${date(match.at)}，${units.map(u=>u.name).join('、')}，查看结算`);
-    row.append(el('strong','roster-place',`#${match.placement}`),meta,board,el('span','roster-arrow','›'));
-    row.addEventListener('click',()=>{
+    const facts = el('span', 'roster-board-traits tft-overview-facts');
+    if (player?.level) facts.append(el('span', 'tft-level', `人口 ${player.level}`));
+    if (player) facts.append(...tftHistoryFacts(player));
+    board.append(facts);
+    const open = el('button','roster-arrow control','›');
+    open.type = 'button';
+    open.setAttribute('aria-label',`${name}，${match.mode}，第 ${match.placement} 名，${date(match.at)}，查看结算`);
+    row.append(el('strong','roster-place',`#${match.placement}`),meta,board,open);
+    const show = ()=>{
       selectedQueue = selectedPlacement = 'all';
       selectMember(index,false);
       const detail = $('matches').children[member.history.indexOf(match)];
@@ -155,7 +154,9 @@ function rosterCard(member, index) {
       detail.open = true;
       detail.querySelector('summary').focus({preventScroll:true});
       detail.scrollIntoView({block:'nearest'});
-    });
+    };
+    open.addEventListener('click',show);
+    row.addEventListener('click',e=>{ if (!e.target.closest('[tabindex],button')) show(); });
     recent.append(row);
   });
   card.append(recent);
@@ -255,6 +256,7 @@ function render() {
   showEmpty(!member && !data.connected ? data.error || '当前没有连接。' : pending && !member ? '正在读取棋手资料…' : member?.error ? `这位棋手的战绩暂不可读：${member.error}` : n ? '' : '此筛选没有已核实的对局。');
   const key = JSON.stringify([member && playerKey(member),selectedQueue,selectedPlacement,filtered]);
   if (historyKey !== key) {
+    closeHistoryTip();
     historyKey = key;
     $('matches').replaceChildren(...filtered.map(tftMatchRow));
     motion($('matches'),[{opacity:.35},{opacity:1}],200);

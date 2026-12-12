@@ -77,6 +77,32 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(self.request('GET', '/portraits.webp')[0], expected_portraits_status)
         self.assertEqual(self.request('GET', '/tft_client.py')[0], 404)
 
+    def test_history_icons_are_served_from_a_scoped_asset_root(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            icon = root / 'units' / 'champion.png'
+            icon.parent.mkdir()
+            icon.write_bytes(b'png-fixture')
+            server = server_for(0, lambda: {}, history_icon_root=root)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                code, body = self.request('GET', '/history-icons/units/champion.png', port=server.server_port)
+                self.assertEqual((code, body), (200, b'png-fixture'))
+                self.assertEqual(self.response_headers['Content-Type'], 'image/png')
+                self.assertEqual(self.request('GET', '/history-icons/units/champion.png',
+                                              {'Sec-Fetch-Site': 'cross-site'}, server.server_port)[0], 403)
+                for path in ('/history-icons/../../app.py', '/history-icons/units/%2e%2e%2fapp.py',
+                             '/history-icons/assets/catalog.zh.json', '/history-icons/units/not-found.png'):
+                    with self.subTest(path=path):
+                        self.assertEqual(self.request('GET', path, {'X-TFT-Desk':'1'}, server.server_port)[0], 404)
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+
     def test_mini_is_served_without_exposing_game_controls(self):
         self.assertIn('弈册 - Mini'.encode(), self.request('GET', '/mini')[1])
         for route in ('/mini.css', '/mini.js'):
